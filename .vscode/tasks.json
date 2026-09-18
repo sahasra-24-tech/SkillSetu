@@ -1,0 +1,247 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Install SkillSetu server dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"server",
+				"install"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install and build SkillSetu client",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"client",
+				"install"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build SkillSetu client",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"client",
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Seed SkillSetu database",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"seed"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start SkillSetu development servers",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build SkillSetu client after auth fixes",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"client",
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test SkillSetu signup validation",
+			"type": "shell",
+			"command": "curl.exe",
+			"args": [
+				"-i",
+				"-X",
+				"POST",
+				"http://localhost:5000/api/auth/signup",
+				"-H",
+				"Origin: http://localhost:5175",
+				"-H",
+				"Content-Type: application/json",
+				"--data",
+				"{\"name\":\"Test Browser User\",\"email\":\"test-browser-20260918@example.com\",\"password\":\"short\",\"role\":\"student\"}"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test SkillSetu signup validation correctly",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$body = @{ name = 'Test Browser User'; email = 'test-browser-20260918@example.com'; password = 'short'; role = 'student' } | ConvertTo-Json; Invoke-WebRequest -Uri 'http://localhost:5000/api/auth/signup' -Method Post -Headers @{ Origin = 'http://localhost:5175' } -ContentType 'application/json' -Body $body | Select-Object StatusCode, Content, Headers"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start SkillSetu backend API",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"server",
+				"run",
+				"dev"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Test valid SkillSetu signup",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$body = @{ name = 'Test Browser User'; email = 'test-browser-20260918@example.com'; password = 'valid-password-123'; role = 'student' } | ConvertTo-Json; try { $r = Invoke-WebRequest -Uri 'http://localhost:5000/api/auth/signup' -Method Post -Headers @{ Origin = 'http://localhost:5175' } -ContentType 'application/json' -Body $body; [pscustomobject]@{ StatusCode = $r.StatusCode; Content = $r.Content; AllowOrigin = $r.Headers['Access-Control-Allow-Origin'] } | ConvertTo-Json } catch { if ($_.Exception.Response) { $reader = New-Object IO.StreamReader($_.Exception.Response.GetResponseStream()); [pscustomobject]@{ StatusCode = [int]$_.Exception.Response.StatusCode; Content = $reader.ReadToEnd(); AllowOrigin = $_.Exception.Response.Headers['Access-Control-Allow-Origin'] } | ConvertTo-Json } else { throw } }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start SkillSetu Vite frontend",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"client",
+				"run",
+				"dev"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check SkillSetu auth errors",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$headers = @{ Origin = 'http://127.0.0.1:5175' }; $cases = @(@{ email = 'bad@example.com'; password = 'short'; role = 'student'; name = '' }, @{ email = 'test-browser-20260918@example.com'; password = 'valid-password-123'; role = 'student'; name = 'Duplicate' }); foreach ($case in $cases) { $body = $case | ConvertTo-Json; try { $r = Invoke-WebRequest -Uri 'http://localhost:5000/api/auth/signup' -Method Post -Headers $headers -ContentType 'application/json' -Body $body; \"$($r.StatusCode) $($r.Content)\" } catch { $reader = New-Object IO.StreamReader($_.Exception.Response.GetResponseStream()); \"$([int]$_.Exception.Response.StatusCode) $($reader.ReadToEnd())\" } }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check invalid signup response",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$body = @{ name = ''; email = 'bad'; password = 'short'; role = 'student' } | ConvertTo-Json; try { Invoke-WebRequest -Uri 'http://localhost:5000/api/auth/signup' -Method Post -Headers @{ Origin = 'http://127.0.0.1:5175' } -ContentType 'application/json' -Body $body | Select-Object StatusCode, Content } catch { $reader = New-Object IO.StreamReader($_.Exception.Response.GetResponseStream()); Write-Output ([int]$_.Exception.Response.StatusCode); Write-Output $reader.ReadToEnd() }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check duplicate signup response",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$body = @{ name = 'Duplicate'; email = 'test-browser-20260918@example.com'; password = 'valid-password-123'; role = 'student' } | ConvertTo-Json; try { Invoke-WebRequest -Uri 'http://localhost:5000/api/auth/signup' -Method Post -Headers @{ Origin = 'http://localhost:5175' } -ContentType 'application/json' -Body $body | Select-Object StatusCode, Content } catch { $reader = New-Object IO.StreamReader($_.Exception.Response.GetResponseStream()); Write-Output ([int]$_.Exception.Response.StatusCode); Write-Output $reader.ReadToEnd() }"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Final SkillSetu client production build",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"client",
+				"run",
+				"build",
+				"--",
+				"--logLevel",
+				"error"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check stale auth strings and ports",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"Get-ChildItem client,server -Recurse -File -Include *.js,*.jsx,*.env,*.json | Select-String -Pattern 'Good morning, Ishaan|localhost:5173|skillsetu:.*file:' | Select-Object Path,LineNumber,Line"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate server startup syntax",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--check",
+				"server/server.js"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect server lifecycle diff",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"diff",
+				"--",
+				"server/server.js",
+				"package.json",
+				"server/package.json"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify port collision message",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				"server",
+				"start"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}
